@@ -1,0 +1,8 @@
+Technology	Possible purpose
+React / Next.js	Main website
+Tailwind CSS	Styling
+Framer Motion	Animations
+SVG	Illustrations
+Vercel	Hosting
+Supabase	User accounts and purchases
+Stripe	Payments

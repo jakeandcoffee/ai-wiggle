@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { Logo, WiggleMark } from "@/components/Logo";
+import { SpaceBackground } from "@/components/SpaceBackground";
+import { getViewer } from "@/lib/access";
+import { plans, site } from "@/lib/config";
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await getViewer();
+  const lifetime = plans.find((p) => p.id === "lifetime")!;
+
+  return (
+    <div className="relative isolate flex min-h-dvh flex-col">
+      <SpaceBackground />
+      <Link
+        href="/pricing"
+        className="block bg-gradient-to-r from-zest/90 via-nova/90 to-nebula/80 py-2 text-center text-xs font-medium text-ink hover:underline"
+      >
+        Launch pricing · Lifetime access ${lifetime.price} one-time →
+      </Link>
+
+      <header className="sticky top-0 z-50 border-b border-line bg-ink/60 shadow-[inset_0_-1px_0_rgb(255_255_255/0.04)] backdrop-blur-xl backdrop-saturate-150">
+        <nav className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-5">
+          <Logo />
+          <div className="ml-4 hidden gap-5 text-sm text-mute sm:flex">
+            <Link href="/templates" className="hover:text-paper">Templates</Link>
+            <Link href="/templates?tier=free" className="hover:text-paper">Free</Link>
+            <Link href="/pricing" className="hover:text-paper">Pricing</Link>
+          </div>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            {viewer.user ? (
+              <Link href="/account" className="glass rounded-full px-4 py-1.5 hover:border-paper/40">
+                Account
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="text-mute hover:text-paper">Sign in</Link>
+                <Link
+                  href="/pricing"
+                  className="rounded-full bg-paper px-4 py-1.5 font-medium text-ink transition hover:bg-zest"
+                >
+                  Get access
+                </Link>
+              </>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      <main className="flex-1">{children}</main>
+
+      <footer className="border-t border-line bg-ink/40 backdrop-blur-xl">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-[2fr_1fr_1fr]">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-sm text-sm text-mute">{site.description}</p>
+          </div>
+          <div className="flex flex-col gap-2 text-sm text-mute">
+            <span className="text-paper">Library</span>
+            <Link href="/templates" className="hover:text-paper">All templates</Link>
+            <Link href="/templates?tier=free" className="hover:text-paper">Free templates</Link>
+            <Link href="/pricing" className="hover:text-paper">Pricing</Link>
+          </div>
+          <div className="flex flex-col gap-2 text-sm text-mute">
+            <span className="text-paper">Company</span>
+            <Link href="/terms" className="hover:text-paper">Terms & license</Link>
+            <a href={`mailto:${site.supportEmail}`} className="hover:text-paper">Contact</a>
+          </div>
+        </div>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 pb-10 text-xs text-mute">
+          <span>© {new Date().getFullYear()} {site.name}</span>
+          <span className="text-zest/70"><WiggleMark className="h-3 w-6" /></span>
+        </div>
+      </footer>
+    </div>
+  );
+}
