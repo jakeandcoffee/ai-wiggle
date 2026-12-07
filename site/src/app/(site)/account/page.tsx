@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { countUnlocksThisWeek, getViewer } from "@/lib/access";
 import { access, plans } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
-import { getTemplate } from "@/lib/templates";
+import { getItem, itemHref } from "@/lib/catalog";
 import { ManageBilling } from "./ManageBilling";
 
 export const metadata: Metadata = { title: "Account" };
@@ -70,13 +70,13 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         </div>
       </div>
 
-      <h2 className="mt-14 font-display text-3xl">Your unlocked templates</h2>
+      <h2 className="mt-14 font-display text-3xl">Your unlocked prompts</h2>
       {unlocks?.length ? (
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {unlocks.map((u) => (
             <li key={u.slug} className="flex justify-between py-3 text-sm">
-              <Link href={`/templates/${u.slug}`} className="hover:text-zest">
-                {getTemplate(u.slug)?.name ?? u.slug}
+              <Link href={getItem(u.slug) ? itemHref(getItem(u.slug)!) : "/library"} className="hover:text-zest">
+                {getItem(u.slug)?.name ?? u.slug}
               </Link>
               <span className="text-mute">{new Date(u.created_at).toLocaleDateString()}</span>
             </li>
@@ -84,7 +84,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         </ul>
       ) : (
         <p className="mt-3 text-sm text-mute">
-          Nothing yet. <Link href="/templates" className="text-paper underline">Browse templates</Link>.
+          Nothing yet. <Link href="/library" className="text-paper underline">Browse the library</Link>.
         </p>
       )}
     </div>

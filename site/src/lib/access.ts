@@ -1,32 +1,42 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { DEV_PLAN_COOKIE, isDev, parseDevPlan } from "./dev";
 import { access, isSupabaseConfigured, planCanAccess, type PlanId } from "./config";
 import { createAdminClient, createClient } from "./supabase/server";
-import type { Template } from "./templates";
+import type { Item } from "./catalog";
 
 export type Viewer = {
   configured: boolean;
   user: { id: string; email: string | null } | null;
-  plan: PlanId;
+  plan: PlanId; // the plan access checks use
+  realPlan: PlanId; // the plan stored in the database
+  devPlan: boolean; // true when the dev toolbar is overriding the plan
 };
 
 export async function getViewer(): Promise<Viewer> {
   const supabase = await createClient();
-  if (!supabase) return { configured: false, user: null, plan: "free" };
+  if (!supabase) return { configured: false, user: null, plan: "free", realPlan: "free", devPlan: false };
 
   const { data } = await supabase.auth.getUser();
   const user = data.user;
-  if (!user) return { configured: true, user: null, plan: "free" };
+  if (!user) return { configured: true, user: null, plan: "free", realPlan: "free", devPlan: false };
 
   const { data: profile } = await supabase
     .from("profiles")
     .select("plan")
     .eq("id", user.id)
     .maybeSingle();
+  const realPlan = (profile?.plan as PlanId | undefined) ?? "free";
+
+  // Dev toolbar: act as another plan while running `npm run dev`. Never in production.
+  const override = isDev ? parseDevPlan((await cookies()).get(DEV_PLAN_COOKIE)?.value) : null;
 
   return {
     configured: true,
     user: { id: user.id, email: user.email ?? null },
-    plan: (profile?.plan as PlanId | undefined) ?? "free",
+    plan: override ?? realPlan,
+    realPlan,
+    devPlan: override !== null,
   };
 }
 
@@ -36,38 +46,38 @@ export type UnlockResult =
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-// Decides whether the viewer may read a template's prompt, and records premium
+// Decides whether the viewer may read an item's prompt, and records premium
 // unlocks so the Monthly fair-use limit can be enforced.
-export async function unlockTemplate(viewer: Viewer, template: Template): Promise<UnlockResult> {
-  if (template.tier === "free") {
+export async function unlockItem(viewer: Viewer, item: Item): Promise<UnlockResult> {
+  if (item.tier === "free") {
     // Before Supabase is set up (local dev) free prompts are open to everyone.
     if (!isSupabaseConfigured || !access.freeRequiresAccount || viewer.user) return { ok: true };
     return { ok: false, reason: "login", message: "Create a free account to copy this prompt." };
   }
 
   if (!viewer.user) {
-    return { ok: false, reason: "login", message: "Sign in to unlock premium templates." };
+    return { ok: false, reason: "login", message: "Sign in to unlock premium prompts." };
   }
-  if (!planCanAccess(viewer.plan, template.tier)) {
+  if (!planCanAccess(viewer.plan, item.tier)) {
     return viewer.plan === "monthly"
-      ? { ok: false, reason: "pro", message: "Pro templates come with Yearly and Lifetime." }
-      : { ok: false, reason: "upgrade", message: "Pick a plan to unlock this template." };
+      ? { ok: false, reason: "pro", message: "Pro prompts come with Yearly and Lifetime." }
+      : { ok: false, reason: "upgrade", message: "Pick a plan to unlock this prompt." };
   }
   const admin = createAdminClient();
   if (viewer.plan !== "monthly") {
     // Unlimited plans: just keep a history for the account page.
     await admin
       .from("prompt_unlocks")
-      .upsert({ user_id: viewer.user.id, slug: template.slug }, { onConflict: "user_id,slug", ignoreDuplicates: true });
+      .upsert({ user_id: viewer.user.id, slug: item.slug }, { onConflict: "user_id,slug", ignoreDuplicates: true });
     return { ok: true };
   }
 
-  // Monthly fair use: re-opening a template you already unlocked is always free.
+  // Monthly fair use: re-opening a prompt you already unlocked is always free.
   const { data: existing } = await admin
     .from("prompt_unlocks")
     .select("id")
     .eq("user_id", viewer.user.id)
-    .eq("slug", template.slug)
+    .eq("slug", item.slug)
     .maybeSingle();
   if (existing) return { ok: true };
 
@@ -87,7 +97,7 @@ export async function unlockTemplate(viewer: Viewer, template: Template): Promis
     };
   }
 
-  await admin.from("prompt_unlocks").insert({ user_id: viewer.user.id, slug: template.slug });
+  await admin.from("prompt_unlocks").insert({ user_id: viewer.user.id, slug: item.slug });
   return { ok: true, remaining: limit - used - 1 };
 }
 

@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // "Templates" became "Websites": keep old links working.
+  async redirects() {
+    return [
+      { source: "/templates", destination: "/websites", permanent: true },
+      { source: "/templates/:slug", destination: "/websites/:slug", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

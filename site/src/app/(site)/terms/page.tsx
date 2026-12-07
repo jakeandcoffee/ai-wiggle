@@ -12,13 +12,13 @@ export default function TermsPage() {
 
       <h2>What you buy</h2>
       <p>
-        {site.name} sells access to prompts that describe website templates. Prompts are digital goods, delivered
+        {site.name} sells access to prompts that describe websites, components, apps and motion effects. Prompts are digital goods, delivered
         instantly in your account. The code an AI tool generates from a prompt belongs to you.
       </p>
 
       <h2>License</h2>
       <p>
-        You may use templates built from our prompts in unlimited personal and client projects. You may not resell,
+        You may use anything built from our prompts in unlimited personal and client projects. You may not resell,
         share, or redistribute the prompts themselves, or publish them in another prompt or template library.
       </p>
 

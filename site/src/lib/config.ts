@@ -2,9 +2,9 @@
 
 export const site = {
   name: "AI Wiggle",
-  tagline: "Animated website templates, delivered as one prompt.",
+  tagline: "Websites, components, apps and motion, delivered as one prompt.",
   description:
-    "A library of motion-rich website templates. Preview the live site, copy its prompt, paste it into Claude Code, Cursor or v0, and ship.",
+    "A library of motion-rich websites, components, apps and effects. Preview it live, copy its prompt, paste it into Claude Code, Cursor or v0, and ship.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: "hello@example.com", // TODO: replace with your support address
   aiTools: ["Claude Code", "Cursor", "v0"],
@@ -34,10 +34,10 @@ export const plans: Plan[] = [
     cadence: "/ month",
     blurb: "Try the core library. Cancel anytime.",
     features: [
-      "Every core template prompt",
+      "Every core prompt in the library",
       "10 new premium unlocks per week",
       "Personal & client-project license",
-      "New templates every week",
+      "New drops every week",
     ],
     stripePriceEnv: "STRIPE_PRICE_MONTHLY",
     mode: "subscription",
@@ -51,7 +51,7 @@ export const plans: Plan[] = [
     features: [
       "Everything in Monthly",
       "Unlimited unlocks",
-      "Pro templates (3D, WebGL, canvas)",
+      "Pro prompts (3D, WebGL, canvas)",
       "Personal & client-project license",
     ],
     stripePriceEnv: "STRIPE_PRICE_YEARLY",
@@ -62,10 +62,10 @@ export const plans: Plan[] = [
     name: "Lifetime",
     price: 199,
     cadence: "one-time",
-    blurb: "Pay once. Every template we ever ship.",
+    blurb: "Pay once. Everything we ever ship.",
     features: [
       "Everything in Yearly",
-      "All future templates, forever",
+      "All future drops, forever",
       "No renewals, ever",
       "Personal & client-project license",
     ],
@@ -75,7 +75,7 @@ export const plans: Plan[] = [
   },
 ];
 
-// Template tiers:
+// Item tiers (apply to every kind: websites, components, apps, motion):
 //  free -> anyone with a free account
 //  core -> any paid plan
 //  pro  -> yearly + lifetime only
@@ -84,7 +84,7 @@ export type Tier = "free" | "core" | "pro";
 export const access = {
   // Require a (free) account before copying free prompts. Good for building an email list.
   freeRequiresAccount: true,
-  // Monthly fair-use: how many *new* premium templates per rolling 7 days.
+  // Monthly fair-use: how many *new* premium prompts per rolling 7 days.
   monthlyWeeklyUnlocks: 10,
 };
 

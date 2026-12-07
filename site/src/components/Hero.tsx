@@ -17,7 +17,7 @@ export function Hero({ count, free }: { count: number; free: number }) {
           className="glass mb-8 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs text-mute"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-zest shadow-[0_0_8px_2px_rgb(143_227_255/0.7)]" />
-          {count} templates · {free} free · new every week
+          {count} prompts · {free} free · new every week
         </motion.p>
 
         <h1 className="font-display text-[clamp(3.2rem,10vw,9rem)] leading-[0.9] tracking-tight">
@@ -70,18 +70,18 @@ export function Hero({ count, free }: { count: number; free: number }) {
           className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
         >
           <p className="max-w-md text-lg text-mute">
-            Preview a finished, animated site. Copy its prompt. Paste it into Claude Code, Cursor or v0 and
+            Preview websites, components, apps and motion running live. Copy the prompt. Paste it into Claude Code, Cursor or v0 and
             get the real thing in your own project.
           </p>
           <div className="flex gap-3">
             <Link
-              href="/templates"
+              href="/library"
               className="rounded-full bg-paper px-6 py-3 font-medium text-ink shadow-[0_0_40px_-8px_rgb(143_227_255/0.6)] transition hover:bg-zest"
             >
-              Browse templates
+              Browse the library
             </Link>
             <Link
-              href="/templates?tier=free"
+              href="/library?tier=free"
               className="glass rounded-full px-6 py-3 transition hover:border-paper/40"
             >
               Start free

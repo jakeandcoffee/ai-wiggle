@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { demos } from "@/demos";
-import { getTemplate, templates } from "@/lib/templates";
+import { getItem, items } from "@/lib/catalog";
 
 export function generateStaticParams() {
-  return templates.map((t) => ({ slug: t.slug }));
+  return items.map((i) => ({ slug: i.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/preview/[slug]">): Promise<Metadata> {
-  const t = getTemplate((await params).slug);
+  const t = getItem((await params).slug);
   return { title: t ? `${t.name} preview` : "Preview", robots: { index: false } };
 }
 
-// Full-screen live template, rendered without the store's nav/footer.
+// Full-screen live item, rendered without the store's nav/footer.
 export default async function PreviewPage({ params }: PageProps<"/preview/[slug]">) {
   const Demo = demos[(await params).slug];
   if (!Demo) notFound();

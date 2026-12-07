@@ -21,11 +21,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning: browser extensions (Grammarly, password managers, dark-mode tools)
+    // add attributes to <html>/<body> before React loads. This only ignores attribute
+    // differences on these two tags; mismatches inside the page are still reported.
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

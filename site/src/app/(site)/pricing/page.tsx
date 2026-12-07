@@ -5,11 +5,11 @@ import { access } from "@/lib/config";
 export const metadata: Metadata = { title: "Pricing" };
 
 const rows: [string, string, string, string][] = [
-  ["Free templates", "✓", "✓", "✓"],
-  ["Core templates", "✓", "✓", "✓"],
-  ["Pro templates (3D, canvas, WebGL)", "–", "✓", "✓"],
+  ["Free prompts", "✓", "✓", "✓"],
+  ["Core library", "✓", "✓", "✓"],
+  ["Pro library (3D, canvas, WebGL)", "–", "✓", "✓"],
   ["New premium unlocks", `${access.monthlyWeeklyUnlocks} / week`, "Unlimited", "Unlimited"],
-  ["Future templates", "While subscribed", "While subscribed", "Forever"],
+  ["Future drops", "While subscribed", "While subscribed", "Forever"],
   ["Client-project license", "✓", "✓", "✓"],
 ];
 
@@ -51,7 +51,7 @@ export default function PricingPage() {
       <div className="mt-16 grid gap-8 text-sm text-mute md:grid-cols-3">
         <p>
           <span className="block text-paper">Fair use on Monthly</span>
-          Only new premium templates count toward the weekly limit. Free templates and ones you&apos;ve already
+          Only new premium prompts count toward the weekly limit. Free prompts and ones you&apos;ve already
           unlocked never count.
         </p>
         <p>

@@ -1,7 +1,7 @@
-# AI Wiggle: a prompt-template store
+# AI Wiggle: a prompt library store
 
-Sell animated website templates as AI prompts. Visitors browse live previews, and paying members unlock
-each template's prompt to paste into Claude Code, Cursor or v0.
+Sell websites, components, apps and motion effects as AI prompts. Visitors browse live previews, and paying
+members unlock each item's prompt to paste into Claude Code, Cursor or v0.
 
 Stack: Next.js 16 · Tailwind 4 · Framer Motion · Supabase (accounts) · Stripe (payments) · Vercel (hosting).
 
@@ -12,28 +12,49 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-It runs without any keys. The free template's prompt is open to everyone, and sign-up and checkout show a
+It runs without any keys. Free prompts are open to everyone, and sign-up and checkout show a
 "not set up yet" message until you add keys.
+
+## How the library is organised
+
+The library has **kinds** (sections), each with its own page:
+
+| Kind | Page | Preview style |
+|---|---|---|
+| Websites | `/websites` | full page, scaled down |
+| Components | `/components` | centered "stage", larger |
+| Apps | `/apps` | full page, scaled down |
+| Motion | `/motion` | centered "stage", larger |
+
+`/library` shows everything, and each item lives at `/<kind>/<slug>` (e.g. `/websites/nocturne`).
+A kind with no items shows a "coming soon" page automatically. Old `/templates/...` links redirect to `/websites/...`.
 
 ## Where things live
 
 | What | File |
 |---|---|
 | Brand name, prices, plan rules, weekly limit | `src/lib/config.ts` |
-| Template list (name, tier, tags) | `src/lib/templates.ts` |
-| Live preview of each template | `src/demos/*.tsx` |
-| The prompt you sell for each template | `src/content/prompts/*.ts` (server-only, never sent to browsers unless unlocked) |
+| Kinds (sections) and the item list | `src/lib/catalog.ts` |
+| Live preview of each item | `src/demos/*.tsx` |
+| The prompt you sell for each item | `src/content/prompts/*.ts` (server-only, never sent to browsers unless unlocked) |
 | Who can unlock what | `src/lib/access.ts` |
 | Payments | `src/app/api/checkout`, `src/app/api/stripe/webhook` |
 | Database tables | `supabase/schema.sql` |
 
-### Adding a new template
+### Adding a new item (website, component, app or motion effect)
 
 1. Build the demo as `src/demos/YourName.tsx` (a client component) and register it in `src/demos/index.ts`.
-2. Add its metadata to `src/lib/templates.ts` and pick a tier: `free`, `core` (any paid plan) or `pro` (Yearly/Lifetime).
+   For components and motion, center the piece on a simple background: it's shown on a "stage", not as a page.
+2. Add it to `items` in `src/lib/catalog.ts`. Set `kind` (`websites`, `components`, `apps` or `motion`), a `category`
+   for filtering, and a tier: `free`, `core` (any paid plan) or `pro` (Yearly/Lifetime). Slugs must be unique across all kinds.
 3. Write the prompt in `src/content/prompts/yourname.ts` and register it in `src/content/prompts/index.ts`.
    Give exact colors, fonts, timings and the key motion code. Then **test it**: paste it into Claude Code / Cursor / v0
    in a fresh project and compare the result with your demo. Fix the prompt until it matches.
+
+### Adding a new kind
+
+Add an entry to `kinds` in `src/lib/catalog.ts` (id, label, blurb, icon, preview style, how-to steps) and add the id
+to the `KindId` type. The nav, footer, home page, filters and routes pick it up automatically.
 
 ## Go live: one-time setup
 

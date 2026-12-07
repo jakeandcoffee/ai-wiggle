@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Gate = { reason: "login" | "upgrade" | "pro" | "limit"; message: string };
 
-export function PromptPanel({ slug, name, tierLabel }: { slug: string; name: string; tierLabel: string }) {
+export function PromptPanel({ slug, name, href, label }: { slug: string; name: string; href: string; label: string }) {
   const [prompt, setPrompt] = useState<string | null>(null);
   const [gate, setGate] = useState<Gate | null>(null);
   const [remaining, setRemaining] = useState<number | undefined>();
@@ -78,7 +78,7 @@ export function PromptPanel({ slug, name, tierLabel }: { slug: string; name: str
             <p className="max-w-xs text-sm">{gate.message}</p>
             {gate.reason === "login" ? (
               <Link
-                href={`/login?mode=signup&next=/templates/${slug}`}
+                href={`/login?mode=signup&next=${encodeURIComponent(href)}`}
                 className="rounded-full bg-paper px-5 py-2 text-sm font-medium text-ink hover:bg-zest"
               >
                 Create free account
@@ -91,7 +91,7 @@ export function PromptPanel({ slug, name, tierLabel }: { slug: string; name: str
           </>
         ) : (
           <>
-            <p className="text-sm text-mute">{tierLabel} template · one prompt, ready to paste</p>
+            <p className="text-sm text-mute">{label} · one prompt, ready to paste</p>
             <button
               onClick={unlock}
               disabled={busy}

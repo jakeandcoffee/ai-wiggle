@@ -3,13 +3,28 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function LoginForm({ mode: initialMode, next }: { mode: "signin" | "signup"; next: string }) {
+const notices = {
+  confirmed: { kind: "info", text: "Your email is confirmed. Sign in with your password to continue." },
+  "link-expired": { kind: "error", text: "That link has expired or was already used. Sign in, or create the account again to get a new link." },
+} as const;
+
+export function LoginForm({
+  mode: initialMode,
+  next,
+  notice,
+}: {
+  mode: "signin" | "signup";
+  next: string;
+  notice?: keyof typeof notices;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(
+    notice ? notices[notice] : null,
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,13 +53,20 @@ export function LoginForm({ mode: initialMode, next }: { mode: "signin" | "signu
   }
 
   return (
+    <>
+    {/* heading follows the selected tab */}
+    <h1 className="font-display text-5xl">{mode === "signup" ? "Join free" : "Welcome back"}</h1>
+    <p className="mb-8 mt-2 text-mute">A free account unlocks every free prompt. Upgrade anytime.</p>
     <form onSubmit={submit} className="space-y-4">
       <div className="grid grid-cols-2 rounded-full border border-line p-1 text-sm">
         {(["signup", "signin"] as const).map((m) => (
           <button
             key={m}
             type="button"
-            onClick={() => setMode(m)}
+            onClick={() => {
+              setMode(m);
+              setMessage(null);
+            }}
             className={`rounded-full py-2 transition ${mode === m ? "bg-paper text-ink" : "text-mute"}`}
           >
             {m === "signup" ? "Create account" : "Sign in"}
@@ -78,5 +100,6 @@ export function LoginForm({ mode: initialMode, next }: { mode: "signin" | "signu
         <p className={`text-sm ${message.kind === "error" ? "text-red-300" : "text-zest"}`}>{message.text}</p>
       )}
     </form>
+    </>
   );
 }
